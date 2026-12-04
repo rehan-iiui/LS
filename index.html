@@ -1,0 +1,501 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LifeSearch — Discover Everything</title>
+<style>
+:root{
+ --bg:#080b12;
+ --panel:rgba(22,29,44,.76);
+ --panel2:#111827;
+ --border:rgba(255,255,255,.09);
+ --text:#f4f6ff;
+ --muted:#929db2;
+ --blue:#6794ff;
+ --purple:#9b7aff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:radial-gradient(ellipse at 50% 0%,#19233b 0%,#080b12 55%);
+ color:var(--text);
+ font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ min-height:100vh;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+header{
+ height:76px;padding:0 6%;
+ display:flex;align-items:center;justify-content:space-between;
+ border-bottom:1px solid var(--border);
+ background:rgba(8,11,18,.65);
+ backdrop-filter:blur(20px);
+ position:sticky;top:0;z-index:10;
+}
+.logo{font-size:25px;font-weight:850;letter-spacing:-1px}
+.logo span{color:var(--blue)}
+.nav{display:flex;gap:25px;align-items:center}
+.nav button{
+ background:none;border:0;color:var(--muted);font-size:13px;
+}
+.nav button:hover{color:white}
+.location{
+ border:1px solid var(--border);background:var(--panel);
+ padding:10px 14px;border-radius:30px;color:white;font-size:12px
+}
+main{max-width:1150px;margin:auto;padding:75px 25px 60px}
+.hero{text-align:center}
+.eyebrow{
+ color:#91adff;font-size:11px;letter-spacing:3px;
+ text-transform:uppercase;font-weight:700;margin-bottom:23px
+}
+h1{
+ font-size:clamp(42px,7vw,76px);
+ line-height:1.06;letter-spacing:-3.8px;
+ font-weight:850;
+}
+h1 span{
+ background:linear-gradient(100deg,#75a8ff,#b18aff);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.subtitle{
+ color:var(--muted);font-size:16px;
+ margin:19px auto 34px;line-height:1.7;
+ max-width:560px
+}
+.search-wrap{
+ max-width:750px;margin:auto;position:relative;
+}
+.search{
+ display:flex;align-items:center;gap:13px;
+ padding:10px 12px 10px 20px;
+ border:1px solid rgba(131,157,255,.3);
+ background:rgba(25,34,54,.84);
+ backdrop-filter:blur(25px);
+ border-radius:18px;
+ box-shadow:0 15px 70px rgba(45,88,180,.13);
+}
+.search svg{width:21px;color:#92aaff;flex-shrink:0}
+.search input{
+ flex:1;min-width:0;background:none;border:0;
+ outline:none;color:white;font-size:15px;
+}
+.search input::placeholder{color:#78859e}
+.search button{
+ border:0;background:linear-gradient(120deg,#527ff3,#8669ed);
+ color:white;padding:14px 22px;border-radius:12px;
+ font-weight:700;font-size:13px;
+}
+.search button:hover{filter:brightness(1.12)}
+.suggestions{
+ display:none;position:absolute;top:calc(100% + 9px);
+ left:0;right:0;background:#151d2e;
+ border:1px solid var(--border);border-radius:14px;
+ padding:8px;z-index:5;text-align:left;
+}
+.suggestions.show{display:block}
+.suggestion{
+ padding:12px;border-radius:9px;color:#dce4f8;
+ cursor:pointer;font-size:13px
+}
+.suggestion:hover{background:#27344f}
+.popular{
+ margin-top:19px;display:flex;justify-content:center;
+ flex-wrap:wrap;gap:9px;align-items:center;
+ color:var(--muted);font-size:12px
+}
+.popular button{
+ border:1px solid var(--border);background:rgba(255,255,255,.035);
+ color:#c0c9dc;padding:7px 12px;border-radius:30px;font-size:11px
+}
+.popular button:hover{background:#283b61}
+.section{margin-top:75px}
+.section-heading{
+ display:flex;justify-content:space-between;align-items:center;
+ margin-bottom:22px;gap:10px
+}
+.section-heading h2{font-size:21px;letter-spacing:-.6px}
+.section-heading p{color:var(--muted);font-size:12px;margin-top:5px}
+.category-grid{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:13px
+}
+.category{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:17px;padding:20px;text-align:left;
+ color:white;transition:.2s;min-height:120px;
+ backdrop-filter:blur(15px)
+}
+.category:hover,.category.active{
+ border-color:#668df5;
+ background:rgba(58,80,132,.32);
+ transform:translateY(-3px)
+}
+.category .emoji{font-size:27px;display:block;margin-bottom:15px}
+.category strong{font-size:13px;display:block}
+.category small{color:var(--muted);font-size:11px;display:block;margin-top:5px}
+.results-section{margin-top:65px;scroll-margin-top:100px}
+.result-list{
+ display:grid;grid-template-columns:repeat(2,1fr);gap:13px
+}
+.result{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:15px;padding:18px;display:flex;gap:14px;
+ align-items:flex-start;transition:.2s
+}
+.result:hover{border-color:#647fc0;background:rgba(40,55,85,.65)}
+.result-icon{
+ width:43px;height:43px;border-radius:13px;
+ display:grid;place-items:center;background:#283754;
+ font-size:21px;flex-shrink:0
+}
+.result-content{flex:1;min-width:0}
+.result h3{font-size:14px;margin-bottom:7px}
+.result p{color:var(--muted);font-size:12px;line-height:1.6}
+.result .tag{
+ display:inline-block;margin-top:10px;
+ font-size:10px;color:#9cb7ff;
+ background:#263755;padding:5px 9px;border-radius:20px
+}
+.empty{
+ grid-column:1/-1;text-align:center;
+ padding:45px 20px;border:1px dashed var(--border);
+ border-radius:15px;color:var(--muted)
+}
+.empty .big{font-size:32px;margin-bottom:12px}
+.recent{
+ display:flex;gap:9px;flex-wrap:wrap;margin-top:15px
+}
+.recent button{
+ background:#182338;border:1px solid var(--border);
+ color:#b8c6e0;padding:9px 12px;border-radius:25px;font-size:11px
+}
+footer{
+ border-top:1px solid var(--border);padding:30px 6%;
+ text-align:center;color:#768198;font-size:11px
+}
+footer strong{color:#a5b8e5}
+.toast{
+ position:fixed;bottom:22px;left:50%;
+ transform:translateX(-50%);
+ background:#263755;color:white;
+ padding:12px 20px;border-radius:12px;
+ font-size:12px;display:none;z-index:20
+}
+@media(max-width:700px){
+ header{padding:0 18px;height:65px}
+ .nav{gap:10px}
+ .nav button{font-size:11px}
+ .location{display:none}
+ main{padding:55px 17px}
+ h1{letter-spacing:-2px}
+ .subtitle{font-size:14px}
+ .search{padding:9px 9px 9px 13px}
+ .search input{font-size:13px}
+ .search button{padding:12px}
+ .category-grid{grid-template-columns:repeat(2,1fr);gap:9px}
+ .category{padding:15px;min-height:110px}
+ .result-list{grid-template-columns:1fr}
+ .section{margin-top:55px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">LifeSearch<span>.</span></div>
+ <nav class="nav">
+  <button onclick="goHome()">Explore</button>
+  <button onclick="showRecent()">Recent</button>
+  <div class="location">📍 Pakistan</div>
+ </nav>
+</header>
+
+<main>
+ <section class="hero" id="home">
+  <div class="eyebrow">YOUR WORLD, CONNECTED</div>
+  <h1>Find what you <span>need.</span></h1>
+  <p class="subtitle">
+   One search for everyday life. Discover places, products,
+   services and useful information, all in one place.
+  </p>
+
+  <div class="search-wrap">
+   <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2"><circle cx="11" cy="11" r="7"/>
+    <path d="m16 16 5 5"/></svg>
+    <input id="query" type="text"
+    placeholder="What are you looking for today?"
+    autocomplete="off">
+    <button onclick="search()">Search</button>
+   </div>
+   <div class="suggestions" id="suggestions"></div>
+  </div>
+
+  <div class="popular">
+   <span>Popular:</span>
+   <button onclick="quickSearch('Computer repair')">Computer repair</button>
+   <button onclick="quickSearch('Hospitals')">Hospitals</button>
+   <button onclick="quickSearch('Books')">Books</button>
+   <button onclick="quickSearch('Electricians')">Electricians</button>
+  </div>
+ </section>
+
+ <section class="section">
+  <div class="section-heading">
+   <div>
+    <h2>Explore everything</h2>
+    <p>Choose a category to discover what you need.</p>
+   </div>
+  </div>
+
+  <div class="category-grid" id="categories">
+   <button class="category" data-category="Places" onclick="categorySearch('Places')">
+    <span class="emoji">📍</span><strong>Places</strong><small>Discover locations</small>
+   </button>
+   <button class="category" data-category="Shopping" onclick="categorySearch('Shopping')">
+    <span class="emoji">🛍️</span><strong>Shopping</strong><small>Products and stores</small>
+   </button>
+   <button class="category" data-category="Services" onclick="categorySearch('Services')">
+    <span class="emoji">🛠️</span><strong>Services</strong><small>People who can help</small>
+   </button>
+   <button class="category" data-category="Education" onclick="categorySearch('Education')">
+    <span class="emoji">🎓</span><strong>Education</strong><small>Schools and learning</small>
+   </button>
+   <button class="category" data-category="Healthcare" onclick="categorySearch('Healthcare')">
+    <span class="emoji">🏥</span><strong>Healthcare</strong><small>Health facilities</small>
+   </button>
+   <button class="category" data-category="Transport" onclick="categorySearch('Transport')">
+    <span class="emoji">🚌</span><strong>Transport</strong><small>Travel and transport</small>
+   </button>
+   <button class="category" data-category="Home" onclick="categorySearch('Home')">
+    <span class="emoji">🏠</span><strong>Home</strong><small>Everyday home needs</small>
+   </button>
+   <button class="category" data-category="Technology" onclick="categorySearch('Technology')">
+    <span class="emoji">💻</span><strong>Technology</strong><small>Computers and electronics</small>
+   </button>
+   <button class="category" data-category="Food" onclick="categorySearch('Food')">
+    <span class="emoji">🍽️</span><strong>Food</strong><small>Food and groceries</small>
+   </button>
+   <button class="category" data-category="Finance" onclick="categorySearch('Finance')">
+    <span class="emoji">💳</span><strong>Finance</strong><small>Financial services</small>
+   </button>
+   <button class="category" data-category="Government" onclick="categorySearch('Government')">
+    <span class="emoji">🏛️</span><strong>Government</strong><small>Public information</small>
+   </button>
+   <button class="category" data-category="Other" onclick="categorySearch('Other')">
+    <span class="emoji">🌐</span><strong>More</strong><small>Explore other needs</small>
+   </button>
+  </div>
+ </section>
+
+ <section class="results-section" id="resultsSection">
+  <div class="section-heading">
+   <div>
+    <h2 id="resultTitle">Discover LifeSearch</h2>
+    <p id="resultSubtitle">Start searching to see matching results.</p>
+   </div>
+  </div>
+  <div class="result-list" id="results">
+   <div class="empty">
+    <div class="big">🌍</div>
+    <strong>Your world, one search away.</strong>
+    <p style="margin-top:9px;font-size:12px">Search above or select a category to begin.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="section" id="recentSection">
+  <div class="section-heading">
+   <div>
+    <h2>Recent searches</h2>
+    <p>Your searches on this device.</p>
+   </div>
+   <button onclick="clearRecent()" style="background:none;color:#93a9d8;border:0;font-size:12px">Clear history</button>
+  </div>
+  <div class="recent" id="recent"></div>
+ </section>
+</main>
+
+<footer>
+ <strong>LifeSearch.</strong> — Discover everything.
+ <p style="margin-top:9px">Early prototype • Pakistan first, worldwide next.</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Demo catalogue: these are examples, not verified live listings.
+const catalogue=[
+ {name:"Hospitals and clinics",category:"Healthcare",icon:"🏥",description:"Discover healthcare facilities and medical centres.",keywords:"hospital clinic doctor medical"},
+ {name:"Pharmacies",category:"Healthcare",icon:"💊",description:"Find pharmacies and medicine shops.",keywords:"pharmacy medicine medical"},
+ {name:"Schools and colleges",category:"Education",icon:"🎓",description:"Explore schools, colleges and educational institutions.",keywords:"school college university education"},
+ {name:"Computer repair",category:"Technology",icon:"💻",description:"Find computer and laptop repair services.",keywords:"computer laptop repair technology"},
+ {name:"Electronics stores",category:"Shopping",icon:"📱",description:"Discover electronics and technology retailers.",keywords:"electronics mobile phone gadgets"},
+ {name:"Bookshops",category:"Shopping",icon:"📚",description:"Find bookstores and stationery shops.",keywords:"books bookshop bookstore stationery"},
+ {name:"Electricians",category:"Services",icon:"🔌",description:"Discover electrical repair and installation services.",keywords:"electrician electricity wiring repair"},
+ {name:"Plumbers",category:"Services",icon:"🔧",description:"Find plumbing and water-system services.",keywords:"plumber pipes water repair"},
+ {name:"Restaurants",category:"Food",icon:"🍽️",description:"Explore restaurants and places to eat.",keywords:"restaurant food dining"},
+ {name:"Grocery stores",category:"Food",icon:"🥬",description:"Find grocery shops and everyday essentials.",keywords:"grocery supermarket food store"},
+ {name:"Bus stations",category:"Transport",icon:"🚌",description:"Discover public transport stations and terminals.",keywords:"bus station transport terminal"},
+ {name:"Car repair",category:"Services",icon:"🚗",description:"Explore vehicle maintenance and repair services.",keywords:"car mechanic automobile repair"},
+ {name:"Furniture stores",category:"Home",icon:"🛋️",description:"Discover furniture shops and home essentials.",keywords:"furniture home beds chairs"},
+ {name:"Internet providers",category:"Technology",icon:"🌐",description:"Explore internet and connectivity providers.",keywords:"internet broadband wifi network"},
+ {name:"Banks",category:"Finance",icon:"🏦",description:"Discover banking services and branches.",keywords:"bank finance account"},
+ {name:"Government services",category:"Government",icon:"🏛️",description:"Find public-service information and official portals.",keywords:"government public office documents services"},
+ {name:"Property rentals",category:"Places",icon:"🏘️",description:"Explore property and rental information.",keywords:"house home property rent apartment"},
+ {name:"Parks and public spaces",category:"Places",icon:"🌳",description:"Discover parks and public recreational spaces.",keywords:"park garden public place"},
+ {name:"Tailors",category:"Services",icon:"🧵",description:"Find tailoring and clothing alteration services.",keywords:"tailor clothes sewing"},
+ {name:"Courier services",category:"Transport",icon:"📦",description:"Explore parcel and delivery services.",keywords:"courier parcel delivery shipping"}
+];
+
+let recent=JSON.parse(localStorage.getItem("lifesearch_recent")||"[]");
+const queryInput=document.getElementById("query");
+
+function showToast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;el.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>el.style.display="none",2600);
+}
+
+function saveRecent(value){
+ recent=[value,...recent.filter(x=>x!==value)].slice(0,8);
+ localStorage.setItem("lifesearch_recent",JSON.stringify(recent));
+ renderRecent();
+}
+
+function renderRecent(){
+ const box=document.getElementById("recent");
+ box.innerHTML="";
+ if(!recent.length){
+  box.innerHTML='<span style="color:#78859e;font-size:12px">No recent searches yet.</span>';
+  return;
+ }
+ recent.forEach(item=>{
+  const b=document.createElement("button");
+  b.textContent="↗ "+item;
+  b.onclick=()=>quickSearch(item);
+  box.appendChild(b);
+ });
+}
+
+function clearRecent(){
+ recent=[];
+ localStorage.removeItem("lifesearch_recent");
+ renderRecent();
+ showToast("Search history cleared");
+}
+
+function render(items,title,subtitle){
+ const box=document.getElementById("results");
+ document.getElementById("resultTitle").textContent=title;
+ document.getElementById("resultSubtitle").textContent=subtitle;
+ box.innerHTML="";
+ if(!items.length){
+  box.innerHTML=`
+   <div class="empty">
+    <div class="big">🔎</div>
+    <strong>No matching demo entries</strong>
+    <p style="margin-top:9px;font-size:12px">Try another keyword or explore a category.</p>
+   </div>`;
+  return;
+ }
+ items.forEach(item=>{
+  const card=document.createElement("article");
+  card.className="result";
+  const icon=document.createElement("div");
+  icon.className="result-icon";
+  icon.textContent=item.icon;
+  const content=document.createElement("div");
+  content.className="result-content";
+  const heading=document.createElement("h3");
+  heading.textContent=item.name;
+  const desc=document.createElement("p");
+  desc.textContent=item.description;
+  const tag=document.createElement("span");
+  tag.className="tag";
+  tag.textContent=item.category+" • Demo category";
+  content.append(heading,desc,tag);
+  card.append(icon,content);
+  box.append(card);
+ });
+ document.getElementById("resultsSection").scrollIntoView({
+  behavior:"smooth",block:"start"
+ });
+}
+
+function search(){
+ const q=queryInput.value.trim().toLowerCase();
+ if(!q){showToast("Type something to search");queryInput.focus();return}
+ saveRecent(queryInput.value.trim());
+ document.getElementById("suggestions").classList.remove("show");
+
+ const words=q.split(/\s+/);
+ const matches=catalogue.map(item=>{
+  const text=(item.name+" "+item.category+" "+item.keywords+" "+item.description).toLowerCase();
+  let score=0;
+  words.forEach(word=>{if(word.length>1&&text.includes(word))score++});
+  return {item,score};
+ }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).map(x=>x.item);
+
+ render(matches,"Search results for \""+queryInput.value.trim()+"\"",
+ matches.length+" matching demo categories. These are not live business listings.");
+}
+
+function quickSearch(value){
+ queryInput.value=value;
+ search();
+}
+
+function categorySearch(category){
+ document.querySelectorAll(".category").forEach(el=>{
+  el.classList.toggle("active",el.dataset.category===category);
+ });
+ const matches=catalogue.filter(x=>x.category===category);
+ render(matches,category+" discovery",
+ matches.length+" example entries in this category. Not verified live listings.");
+}
+
+function goHome(){
+ window.scrollTo({top:0,behavior:"smooth"});
+ queryInput.focus();
+}
+
+function showRecent(){
+ document.getElementById("recentSection").scrollIntoView({behavior:"smooth"});
+}
+
+queryInput.addEventListener("input",()=>{
+ const value=queryInput.value.trim().toLowerCase();
+ const box=document.getElementById("suggestions");
+ if(!value){box.classList.remove("show");return}
+ const options=catalogue.filter(x=>
+  (x.name+" "+x.keywords+" "+x.category).toLowerCase().includes(value)
+ ).slice(0,5);
+ box.innerHTML="";
+ options.forEach(item=>{
+  const div=document.createElement("div");
+  div.className="suggestion";
+  div.textContent=item.icon+"  "+item.name;
+  div.onclick=()=>quickSearch(item.name);
+  box.append(div);
+ });
+ box.classList.toggle("show",options.length>0);
+});
+
+queryInput.addEventListener("keydown",e=>{
+ if(e.key==="Enter")search();
+ if(e.key==="Escape")document.getElementById("suggestions").classList.remove("show");
+});
+
+document.addEventListener("click",e=>{
+ if(!e.target.closest(".search-wrap"))
+ document.getElementById("suggestions").classList.remove("show");
+});
+
+renderRecent();
+</script>
+</body>
+</html>
